@@ -1,0 +1,19 @@
+{
+  "name": "Premium Partner",
+  "slug": "premium",
+  "includeTags": [
+    "Bookings",
+    "Vehicles",
+    "Pricing",
+    "Webhooks",
+    "Fleet Vehicles",
+    "Drivers",
+    "Zones",
+    "Analytics"
+  ],
+  "excludeTags": [
+    "Admin"
+  ],
+  "additionalHeadersToStrip": [],
+  "includeDeprecated": false
+}

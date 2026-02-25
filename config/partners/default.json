@@ -1,0 +1,19 @@
+{
+  "name": "Standard Partner",
+  "slug": "default",
+  "includeTags": [
+    "Bookings",
+    "Vehicles",
+    "Pricing",
+    "Webhooks",
+    "Fleet Vehicles",
+    "Drivers",
+    "Zones"
+  ],
+  "excludeTags": [
+    "Analytics",
+    "Admin"
+  ],
+  "additionalHeadersToStrip": [],
+  "includeDeprecated": false
+}

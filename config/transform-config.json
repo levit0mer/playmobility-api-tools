@@ -1,0 +1,17 @@
+{
+  "internalHeaders": [
+    "X-Internal-Trace-Id",
+    "X-Internal-Auth",
+    "X-Internal-Region",
+    "X-Internal-Request-Source",
+    "X-Internal-Deployment-Id"
+  ],
+  "internalPathPrefixes": [
+    "/internal/",
+    "/admin/",
+    "/_health",
+    "/_metrics"
+  ],
+  "stripInternalSchemaFields": false,
+  "preserveXRequestId": true
+}
