@@ -1,0 +1,204 @@
+openapi: 3.0.3
+info:
+  title: Playmobility Fleet Management API
+  description: |
+    API for fleet operators to manage vehicles, drivers, and operational zones.
+    Used by partner fleet companies integrated with the Playmobility platform.
+  version: 1.4.0
+  contact:
+    name: Playmobility API Support
+    email: api-support@playmobility.dev
+
+servers:
+  - url: https://api.playmobility.dev/fleet/v1
+    description: Production
+  - url: https://sandbox-api.playmobility.dev/fleet/v1
+    description: Sandbox
+
+tags:
+  - name: Fleet Vehicles
+    description: Vehicle registration and management
+  - name: Drivers
+    description: Driver onboarding and status
+  - name: Zones
+    description: Operational zone configuration
+
+paths:
+  /fleet/vehicles:
+    get:
+      tags:
+        - Fleet Vehicles
+      summary: List fleet vehicles
+      operationId: listFleetVehicles
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, maintenance, decommissioned]
+        - name: zone_id
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            maximum: 200
+        - name: cursor
+          in: query
+          description: Pagination cursor from previous response
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of fleet vehicles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FleetVehicleList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags:
+        - Fleet Vehicles
+      summary: Register a vehicle
+      operationId: registerVehicle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterVehicleRequest'
+      responses:
+        '201':
+          description: Vehicle registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FleetVehicle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /fleet/vehicles/{vehicleId}/status:
+    put:
+      tags:
+        - Fleet Vehicles
+      summary: Update vehicle status
+      operationId: updateVehicleStatus
+      parameters:
+        - name: vehicleId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [active, inactive, maintenance, decommissioned]
+                reason:
+                  type: string
+              required:
+                - status
+      responses:
+        '200':
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FleetVehicle'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /fleet/drivers:
+    get:
+      tags:
+        - Drivers
+      summary: List drivers
+      operationId: listDrivers
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [available, on_trip, offline, suspended]
+        - name: zone_id
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: List of drivers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags:
+        - Drivers
+      summary: Onboard a driver
+      operationId: onboardDriver
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardDriverRequest'
+      responses:
+        '201':
+          description: Driver onboarded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FleetDriver'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /fleet/zones:
+    get:
+      tags:
+        - Zones
+      summary: List operational zones
+      operationId: listZones
+      responses:
+        '200':
+          description: Operational zones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OperationalZone'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # Note: /fleet/analytics/utilization is excluded for standard partners.
+  # Premium partners get this endpoint via the 'premium' profile.
+
+# schemas and responses remain unchanged from source
+# (identical to source spec, omitted for brevity)
+
+security:
+  - BearerAuth: []
