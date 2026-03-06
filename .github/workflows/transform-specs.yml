@@ -1,0 +1,67 @@
+name: Transform & Publish API Specs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'specs/**'
+      - 'config/**'
+      - 'src/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'specs/**'
+      - 'config/**'
+      - 'src/**'
+
+jobs:
+  transform:
+    name: Transform API Specs
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate source specs
+        run: npm run validate
+
+      - name: Transform specs for all partner profiles
+        run: npm run transform:all
+
+      - name: Audit output specs for internal header leaks
+        run: npm run audit -- --dir dist/specs
+
+      - name: Run tests
+        run: npm test
+
+      - name: Upload transformed specs
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: partner-api-specs
+          path: dist/specs/
+          retention-days: 30
+
+  notify:
+    name: Notify Partner Portal
+    needs: transform
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger portal spec sync
+        run: |
+          curl -s -X POST \
+            -H "Authorization: Bearer ${{ secrets.PORTAL_WEBHOOK_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{"event":"specs_updated","timestamp":"${{ github.event.head_commit.timestamp }}"}' \
+            https://portal.playmobility.dev/api/webhooks/spec-sync
